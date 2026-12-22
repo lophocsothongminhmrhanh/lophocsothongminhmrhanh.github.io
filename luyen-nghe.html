@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Luyện nghe - Thầy Hành</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:"Segoe UI",Arial,sans-serif;background:#f4f7fc;color:#14213d}
+main{max-width:860px;margin:auto;padding:16px}
+header{background:linear-gradient(120deg,#1565c0,#0b3d7a);color:#fff;border-radius:16px;padding:18px}
+h1{margin:0 0 4px;font-size:24px}
+nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin:14px 0}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:10px;font-weight:700}
+nav button{color:#fff;background:var(--c);opacity:.55}nav button.on{opacity:1;box-shadow:0 4px 12px #0004}
+details{background:#fff;border-radius:12px;margin:8px 0;border-left:6px solid var(--c)}
+summary{cursor:pointer;padding:14px;font-weight:700}small{color:#667;font-weight:400}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;padding:0 14px 14px}
+.g a,.g span{display:block;text-align:center;padding:14px;border-radius:10px;text-decoration:none;font-weight:700}
+.g a{background:var(--c);color:#fff;transition:.2s}.g a:hover{transform:translateY(-3px)}
+.g span{background:#eef0f5;color:#889}
+.e{padding:0 14px 14px}.e div{display:flex;gap:6px;margin:6px 0;flex-wrap:wrap}
+input{font:inherit;padding:8px;border:1px solid #ccd;border-radius:8px}.e .n{flex:1 1 140px}.e .u{flex:3 1 220px}
+input.bad{border-color:#d00;background:#fee}
+#bar{display:none;position:sticky;top:0;z-index:2;background:#fff3bf;padding:10px;border-radius:10px;margin-top:10px}
+#bar button{background:#2b8a3e;color:#fff}
+footer{text-align:center;padding:14px;color:#667}footer a{color:#667}
+</style></head><body><main>
+<header><h1>🎧 Luyện nghe</h1><div>GV Nguyễn Trọng Hành · Trường PTNT TH và THCS Quảng Trực</div></header>
+<div id="bar">✏️ <b>Chế độ soạn:</b> dán link hoặc mã nhúng bài, xong bấm <button id="save">Tải file luyen-nghe.html mới</button></div>
+<nav id="nav"></nav><div id="list"></div>
+<footer><a href="#soan" id="edit">Dành cho giáo viên: đăng bài</a></footer></main>
+<script type="application/json" id="data">{}</script>
+<script>
+const source='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
+const $=id=>document.getElementById(id);
+const units={
+0:"Bài hát tiếng Anh|Truyện ngắn|Hội thoại hằng ngày|Phát âm",
+6:"My New School|My House|My Friends|My Neighbourhood|Natural Wonders of Viet Nam|Our Tet Holiday|Television|Sports and Games|Cities of the World|Our Houses in the Future|Our Greener World|Robots",
+7:"Hobbies|Healthy Living|Community Service|Music and Arts|Food and Drink|A Visit to a School|Traffic|Films|Festivals around the World|Energy Sources|Travelling in the Future|English-speaking Countries",
+8:"Leisure Time|Life in the Countryside|Teenagers|Ethnic Groups of Viet Nam|Our Customs and Traditions|Lifestyles|Environmental Protection|Shopping|Natural Disasters|Communication in the Future|Science and Technology|Life on Other Planets",
+9:"Local Community|City Life|Healthy Living for Teens|Remembering the Past|Our Experiences|Vietnamese Lifestyle: Then and Now|Natural Wonders of the World|Tourism|World Englishes|Planet Earth|Electronic Devices|Career Choices"};
+const color={0:"#c2410c",6:"#c9431b",7:"#0b8478",8:"#2563eb",9:"#7048e8"};
+let data=JSON.parse($('data').textContent),grade=6,editing=location.hash==='#soan';
+if(editing){try{Object.assign(data,JSON.parse(localStorage.getItem('luyen-nghe.html')||'{}'))}catch(e){}}
+function clean(v){const m=v.match(/src=["']([^"']+)/i);let s=(m?m[1]:v).trim();if(s.startsWith('//'))s='https:'+s;
+try{const u=new URL(s);if(u.protocol==='https:')return u.href}catch(e){}return ''}
+function el(t,p,props){const e=Object.assign(document.createElement(t),props);p.appendChild(e);return e}
+function render(){
+ $('bar').style.display=editing?'block':'none';
+ $('nav').innerHTML='';$('list').innerHTML='';
+ for(const g in units){const b=el('button',$('nav'),{textContent:g==0?'🔊 Nghe chung':'Lớp '+g,className:g==grade?'on':'',onclick:()=>{grade=+g;render()}});b.style.setProperty('--c',color[g])}
+ units[grade].split('|').forEach((name,i)=>{
+  const key=grade+'-'+(i+1),games=data[key]||[];
+  const d=el('details',$('list'),{});d.style.setProperty('--c',color[grade]);
+  const s=el('summary',d,{textContent:(grade?'Unit '+(i+1)+': ':'')+name+' '});
+  const count=el('small',s,{});const upd=()=>count.textContent='('+(data[key]||[]).filter(x=>x&&x[1]).length+'/3 bài nghe)';upd();
+  const box=el('div',d,{className:editing?'e':'g'});
+  for(let j=0;j<3;j++){
+   const [n,u]=games[j]||['',''];
+   if(editing){
+    const row=el('div',box,{});
+    const a=el('input',row,{className:'n',placeholder:'Tên bài nghe '+(j+1),value:n});
+    const b=el('input',row,{className:'u',placeholder:'Link (Drive, YouTube...) hoặc mã nhúng',value:u});
+    const set=()=>{const link=clean(b.value);b.classList.toggle('bad',!!b.value&&!link);
+     data[key]=data[key]||[['',''],['',''],['','']];data[key][j]=[a.value,link];upd();
+     try{localStorage.setItem('luyen-nghe.html',JSON.stringify(data))}catch(e){}};
+    a.oninput=b.oninput=set;
+   }else if(u&&clean(u))el('a',box,{href:clean(u),target:'_blank',rel:'noopener',textContent:'▶ '+(n||'Bài nghe '+(j+1))});
+   else el('span',box,{textContent:'⏳ Bài nghe '+(j+1)+' sắp có'});
+  }
+ });
+}
+$('edit').onclick=e=>{e.preventDefault();editing=!editing;if(editing){try{Object.assign(data,JSON.parse(localStorage.getItem('luyen-nghe.html')||'{}'))}catch(x){}}render()};
+$('save').onclick=()=>{
+ const json=JSON.stringify(data).replace(/</g,'\\u003c');
+ const html=source.replace(/(<script type="application\/json" id="data">)[\s\S]*?(<\/script>)/,(m,a,b)=>a+json+b);
+ const a=el('a',document.body,{href:URL.createObjectURL(new Blob([html],{type:'text/html'})),download:'luyen-nghe.html'});a.click();a.remove();
+};
+render();
+</script></body></html>
