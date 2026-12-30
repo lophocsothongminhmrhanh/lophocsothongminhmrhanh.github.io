@@ -1,10 +1,25 @@
+---
+---
 <!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tiếng Anh 8</title><style>
 body{font:20px/1.5 "Segoe UI",Arial,sans-serif;margin:0;padding:20px;min-height:100vh;box-sizing:border-box;background:linear-gradient(135deg,#053f52,#0a8fa8,#5b3f8c);color:#fff;text-align:center}
-h1{margin:10px;text-shadow:0 4px 0 #e8592f}div{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;max-width:900px;margin:24px auto}
-a,span{padding:26px 8px;border-radius:18px;font-weight:700;background:#fff;color:#077f98;text-decoration:none;box-shadow:0 7px 0 #0004;transition:transform .2s}a:hover{transform:translateY(-6px)}span{opacity:.55}small{display:block;font-weight:400}</style></head><body>
-<h1>📚 Lớp học số thông minh<br>Tiếng Anh 8</h1><p>GV Nguyễn Trọng Hành - Trường PTNT TH và THCS Quảng Trực</p><div id="g"></div>
-<script>
-// Thêm bài: ghi "số Unit": "tên file" vào đây
-const BAI={};
-for(let i=1;i<=12;i++){const f=BAI[i],e=document.createElement(f?"a":"span");if(f)e.href=f;e.innerHTML="Unit "+i+"<small>"+(f?"▶ Vào học":"Đang chuẩn bị")+"</small>";document.getElementById("g").append(e)}
-</script></body></html>
+h1{margin:10px;text-shadow:0 4px 0 #e8592f}
+#g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;max-width:900px;margin:24px auto;align-items:start}
+details,.wait{border-radius:18px;font-weight:700;background:#fff;color:#077f98;box-shadow:0 7px 0 #0004}
+summary,.wait{padding:26px 8px;list-style:none}summary{cursor:pointer}summary::-webkit-details-marker{display:none}
+.wait{opacity:.55}small{display:block;font-weight:400}
+details[open]{background:#fff7d6}
+details a{display:block;margin:0 10px 10px;padding:8px;border-radius:12px;background:#077f98;color:#fff;text-decoration:none}
+details a:hover{background:#e8592f}
+</style></head><body>
+<h1>📚 Lớp học số thông minh<br>Tiếng Anh 8</h1><p>GV Nguyễn Trọng Hành - Trường PTNT TH và THCS Quảng Trực</p>
+<div id="g">
+{% assign files = site.static_files | where: "extname", ".html" | sort: "name" %}
+{% for u in (1..12) %}
+  {% capture key %}lop8-unit{{ u }}-{% endcapture %}
+  {% capture links %}{% for f in files %}{% if f.name contains key %}<a href="{{ f.path | relative_url }}">{{ f.basename | remove: key | replace: "-", " " | replace: "lesson", "Lesson " | replace: "game", "Game " }}</a>{% endif %}{% endfor %}{% endcapture %}
+  {% assign check = links | strip %}
+  {% if check != "" %}<details><summary>Unit {{ u }}<small>▶ Vào học</small></summary>{{ links }}</details>
+  {% else %}<div class="wait">Unit {{ u }}<small>Đang chuẩn bị</small></div>{% endif %}
+{% endfor %}
+</div>
+</body></html>
