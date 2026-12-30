@@ -81,7 +81,7 @@ const WORDS=[ // từ, loại, phiên âm, nghĩa, ví dụ, hình (emoji hoặc
 ["prefer","v","/prɪˈfɜː(r)/","thích hơn","My brother prefers cartoons.","⚖️❤️","#7a46b0","#52287f"],
 ["programme","n","/ˈprəʊɡræm/","chương trình","What is your favourite TV programme?","📺","#077f98","#05596b"],
 ["TV guide","n","/ˌtiːˈviː ɡaɪd/","giới thiệu chương trình TV","Let’s look at the TV guide.","📰📺","#2b7d4f","#185535"]];
-const VIDEO=""; // dán link video: YouTube, Google Drive hoặc .mp4
+const VIDEO="Unit7_Whats_on_today_12hinh.mp4"; // dán link video: YouTube, Google Drive hoặc .mp4
 const BOX=[ // Hộp bí mật: câu hỏi, các lựa chọn, đáp án đúng (0,1,2)
 ["Which channel has English in a Minute?",["VTV3","VTV7","VTV1"],1],
 ["Jerry is a ______ character.",["clever","boring","sad"],0],
@@ -102,7 +102,7 @@ const sound={ctx:null,buf:null,src:null,pos:0,t0:0,paused:true,
  get duration(){return this.buf?this.buf.duration:0},
  get currentTime(){return this.paused?this.pos:Math.min(this.duration,this.pos+this.ctx.currentTime-this.t0)},
  set currentTime(v){const run=!this.paused;this.pause();this.pos=v;if(run)this.play()},
- async play(){try{this.ctx=this.ctx||new AudioContext();await this.ctx.resume();
+ async play(){document.querySelectorAll("video").forEach(v=>v.pause());try{this.ctx=this.ctx||new AudioContext();await this.ctx.resume();
   if(!this.buf)this.buf=await this.ctx.decodeAudioData(Uint8Array.from(atob(B64),c=>c.charCodeAt(0)).buffer);
   this.pause();if(this.pos>=this.duration)this.pos=0;const n=this.src=this.ctx.createBufferSource();n.buffer=this.buf;n.connect(this.ctx.destination);
   n.onended=()=>{if(this.src===n){this.pause();this.pos=0;light(-1)}};this.t0=this.ctx.currentTime;n.start(0,this.pos);this.paused=false}
@@ -124,10 +124,12 @@ function party(){for(let i=0;i<40;i++){const e=el("span",["🎉","⭐","📺","�
 new MutationObserver(r=>r.forEach(x=>{const c=x.target;if(c.tagName!="BUTTON"&&c.tagName!="INPUT")return;if(c.classList.contains("ok"))fx(1);else if(c.classList.contains("no"))fx(0)})).observe(m,{subtree:true,attributeFilter:["class"]});
 function show(box,src){box.innerHTML="";const y=src.match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/),d=src.match(/drive\.google\.com\/file\/d\/([\w-]+)/);
  const v=document.createElement(y||d?"iframe":"video");v.src=y?"https://www.youtube.com/embed/"+y[1]:d?`https://drive.google.com/file/d/${d[1]}/preview`:src;
- if(y||d){v.allow="fullscreen; autoplay; encrypted-media";v.allowFullscreen=true}else v.controls=true;box.append(v)}
+ if(y||d){v.allow="fullscreen; autoplay; encrypted-media";v.allowFullscreen=true}else{v.controls=true;v.playsInline=true;v.preload="metadata";v.onplay=()=>{sound.pause();stopAt=null;light(-1)};
+  v.onerror=()=>{const alt="https://lophocsothongminhmrhanh.github.io/"+VIDEO;if(src==VIDEO&&v.getAttribute("src")!=alt){v.src=alt;return}
+   box.innerHTML=`<span>Chưa tìm thấy video.<br>Bấm để kiểm tra file:<br><a style="color:#ffd34d;overflow-wrap:anywhere" target="_blank" href="${v.src}">${v.src}</a></span>`}}box.append(v)}
 function video(){const box=el("div","<span>🎬 Khung video<br>Dán link hoặc chọn file bên dưới</span>",m,"video"),bar=el("div","",m,"bar");
  const i=el("input","",bar);i.placeholder="Dán link video";
- let saved=VIDEO;try{saved=localStorage.getItem("u7video")||VIDEO}catch(e){}
+ let saved=VIDEO;try{saved=VIDEO||localStorage.getItem("u7video")}catch(e){}
  btn("Chèn link",()=>{const u=i.value.trim();if(!u)return;show(box,u);try{localStorage.setItem("u7video",u)}catch(e){}},bar);
  const f=el("input","",bar);f.type="file";f.accept="video/*";f.onchange=()=>f.files[0]&&show(box,URL.createObjectURL(f.files[0]));
  btn("⛶ Toàn màn hình",()=>{if(document.fullscreenElement)return document.exitFullscreen();if(box.requestFullscreen)box.requestFullscreen().catch(()=>alert("Trang đang chặn toàn màn hình. Hãy mở file trực tiếp."));else box.querySelector("video")?.webkitEnterFullscreen()},bar);
